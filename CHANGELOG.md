@@ -3,6 +3,13 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.6.0
+
+### Added
+- Action bars from `Messages.sendActionBar` go through PacketEvents when it is installed, the same way AuraSkills sends them, and use the old way otherwise.
+- `Messages.sendActionBarComponent(player, component)` sends an already built component the same way.
+- `PacketEventsActionBar.send(player, json)` lets plugins that only use part of core send a JSON action bar through PacketEvents.
+
 ## 1.5.0
 
 ### Added
