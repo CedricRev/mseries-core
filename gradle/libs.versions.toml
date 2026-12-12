@@ -15,6 +15,7 @@ cumulus = "1.1.2"
 vault-unlocked = "2.11"
 griefprevention = "16.18.7"
 discordsrv = "1.29.0"
+packetevents = "2.14.0"
 
 [libraries]
 spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot" }
@@ -46,3 +47,5 @@ vault-unlocked-api = { module = "net.milkbowl.vault:VaultUnlockedAPI", version.r
 griefprevention = { module = "com.github.GriefPrevention:GriefPrevention", version.ref = "griefprevention" }
 # Provided by the DiscordSRV plugin at runtime; only loaded when DiscordSRV is enabled and MBridge is not.
 discordsrv = { module = "com.discordsrv:discordsrv", version.ref = "discordsrv" }
+# Provided by the PacketEvents plugin at runtime; only loaded when PacketEvents is enabled.
+packetevents-api = { module = "com.github.retrooper:packetevents-api", version.ref = "packetevents" }

@@ -7,8 +7,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import me.cedricrev.mseries.core.config.ConfigFile;
+import me.cedricrev.mseries.core.hook.PacketEventsActionBar;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -98,7 +100,13 @@ public final class Messages {
     public void sendActionBar(Player to, String key, Arg... args) {
         String text = raw(key);
         if (!text.isEmpty()) {
-            this.audiences.player(to).sendActionBar(Text.parse(text, args));
+            sendActionBarComponent(to, Text.parse(text, args));
+        }
+    }
+
+    public void sendActionBarComponent(Player to, Component component) {
+        if (!PacketEventsActionBar.send(to, GsonComponentSerializer.gson().serialize(component))) {
+            this.audiences.player(to).sendActionBar(component);
         }
     }
 

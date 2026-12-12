@@ -17,6 +17,9 @@ repositories {
     maven("https://repo.codemc.org/repository/maven-public/") {
         content { includeGroup("net.milkbowl.vault") }
     }
+    maven("https://repo.codemc.io/repository/maven-releases/") {
+        content { includeGroup("com.github.retrooper") }
+    }
     maven("https://jitpack.io") {
         content { includeGroup("com.github.GriefPrevention") }
     }
@@ -57,6 +60,7 @@ dependencies {
     compileOnly(libs.vault.unlocked.api) { isTransitive = false }
     compileOnly(libs.griefprevention) { isTransitive = false }
     compileOnly(libs.discordsrv) { isTransitive = false }
+    compileOnly(libs.packetevents.api) { isTransitive = false }
 
     // Exposed to plugins, which shade and relocate them together with core.
     api(libs.cloud.core)
