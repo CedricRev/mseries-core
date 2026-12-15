@@ -94,7 +94,12 @@ public final class NameResolver implements Listener {
         if (!Names.plausible(typed)) {
             return Resolution.invalid();
         }
-        List<? extends Player> matches = Names.matchOnline(typed, candidates, this::knownNames);
+        List<String> variants = Names.withoutPrefixes(typed, serverPrefix());
+        if (variants.isEmpty()) {
+            return Resolution.invalid();
+        }
+        List<? extends Player> matches = Names.matchOnline(variants.get(variants.size() - 1), candidates,
+                this::knownNames);
         if (matches.isEmpty()) {
             return Resolution.notFound();
         }
@@ -113,13 +118,17 @@ public final class NameResolver implements Listener {
         if (!Names.plausible(typed)) {
             return CompletableFuture.completedFuture(Resolution.invalid());
         }
-        String name = typed.trim();
+        List<String> variants = Names.withoutPrefixes(typed, serverPrefix());
+        if (variants.isEmpty()) {
+            return CompletableFuture.completedFuture(Resolution.invalid());
+        }
+        String name = variants.get(variants.size() - 1);
         boolean gamertags = matchesGamertags();
-        List<String> exact = new ArrayList<>(List.of(name));
-        if (gamertags) {
-            String converted = Names.floodgateName("", name);
-            if (!converted.equalsIgnoreCase(name)) {
-                exact.add(converted);
+        List<String> exact = new ArrayList<>();
+        for (String variant : variants) {
+            addDistinct(exact, variant);
+            if (gamertags) {
+                addDistinct(exact, Names.floodgateName("", variant));
             }
         }
         for (String candidate : exact) {
@@ -131,7 +140,7 @@ public final class NameResolver implements Listener {
         return this.storage.query(connection -> findExact(connection, exact))
                 .thenCompose(found -> found.isPresent()
                         ? CompletableFuture.completedFuture(found.get())
-                        : CompletableFuture.supplyAsync(() -> offline(name)))
+                        : CompletableFuture.supplyAsync(() -> offline(variants)))
                 .thenCompose(found -> {
                     if (found.isFound() || !gamertags) {
                         return CompletableFuture.completedFuture(found);
@@ -142,6 +151,19 @@ public final class NameResolver implements Listener {
                                     ? CompletableFuture.completedFuture(byXuid)
                                     : this.storage.query(connection -> findLoose(connection, Names.looseKey(name))));
                 });
+    }
+
+    private String serverPrefix() {
+        return this.floodgate ? FloodgateNames.prefix() : "";
+    }
+
+    private static void addDistinct(List<String> names, String candidate) {
+        for (String existing : names) {
+            if (existing.equalsIgnoreCase(candidate)) {
+                return;
+            }
+        }
+        names.add(candidate);
     }
 
     private List<String> knownNames(Player player) {
@@ -282,6 +304,16 @@ public final class NameResolver implements Listener {
                     ? Resolution.found(id, player.getName())
                     : Resolution.notFound();
         });
+    }
+
+    private Resolution offline(List<String> names) {
+        for (String name : names) {
+            Resolution found = offline(name);
+            if (found.isFound()) {
+                return found;
+            }
+        }
+        return Resolution.notFound();
     }
 
     private Resolution offline(String name) {

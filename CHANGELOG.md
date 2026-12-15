@@ -3,6 +3,11 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.6.1
+
+### Fixed
+- `NameResolver.resolve` and `online` ignore Geyser/Floodgate name prefixes such as a leading `.`, so votes for `.Name` reach `Name` when the server runs without a prefix.
+
 ## 1.6.0
 
 ### Added

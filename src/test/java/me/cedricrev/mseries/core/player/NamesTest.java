@@ -71,4 +71,20 @@ class NamesTest {
         List<String> found = Names.matchOnline("Sunny Day", List.of("Player1"), name -> List.of(name, "Sunny Day"));
         assertEquals(List.of("Player1"), found);
     }
+
+    @Test
+    void stripsDotPrefixWhenNoneConfigured() {
+        assertTrue(Names.withoutPrefixes(".MONSTER82276", "").contains("MONSTER82276"));
+    }
+
+    @Test
+    void keepsPrefixWhenServerUsesOne() {
+        assertEquals(List.of(".Cool_Gamer"), Names.withoutPrefixes(".Cool_Gamer", "."));
+        assertEquals(List.of("*Cool_Gamer"), Names.withoutPrefixes("*Cool_Gamer", "."));
+    }
+
+    @Test
+    void plainNameHasOneVariant() {
+        assertEquals(List.of("Steve"), Names.withoutPrefixes("Steve", ""));
+    }
 }

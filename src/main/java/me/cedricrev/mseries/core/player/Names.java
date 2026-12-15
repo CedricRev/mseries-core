@@ -32,6 +32,28 @@ final class Names {
         return name.length() > MAX_IN_GAME ? name.substring(0, MAX_IN_GAME) : name;
     }
 
+    static List<String> withoutPrefixes(String name, String configuredPrefix) {
+        List<String> variants = new ArrayList<>();
+        String trimmed = name.trim();
+        addVariant(variants, trimmed);
+        if (configuredPrefix == null || configuredPrefix.isEmpty()) {
+            addVariant(variants, stripPrefix(trimmed));
+        }
+        return List.copyOf(variants);
+    }
+
+    private static void addVariant(List<String> variants, String variant) {
+        if (variant.isEmpty()) {
+            return;
+        }
+        for (String existing : variants) {
+            if (existing.equalsIgnoreCase(variant)) {
+                return;
+            }
+        }
+        variants.add(variant);
+    }
+
     static <T> List<T> matchOnline(String typed, Collection<T> candidates, Function<T, List<String>> names) {
         String wanted = onlineKey(typed);
         if (wanted.isEmpty()) {
