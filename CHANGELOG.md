@@ -9,6 +9,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Action bars from `Messages.sendActionBar` go through PacketEvents when it is installed, the same way AuraSkills sends them, and use the old way otherwise.
 - `Messages.sendActionBarComponent(player, component)` sends an already built component the same way.
 - `PacketEventsActionBar.send(player, json)` lets plugins that only use part of core send a JSON action bar through PacketEvents.
+- `BedrockBridge.create()` detects Bedrock clients through Geyser or Floodgate, exposes input mode (`BedrockInputMode`) and device OS (`BedrockClient`), checks `hasFormOpen()` and `closeForm()`, and sends Cumulus forms.
 
 ## 1.5.0
 
