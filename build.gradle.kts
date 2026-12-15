@@ -56,6 +56,7 @@ dependencies {
     compileOnly(libs.spigot.api)
     compileOnly(libs.brigadier)
     compileOnly(libs.floodgate.api)
+    compileOnly(libs.geyser.api)
     compileOnly(libs.cumulus)
     compileOnly(libs.vault.unlocked.api) { isTransitive = false }
     compileOnly(libs.griefprevention) { isTransitive = false }

@@ -11,6 +11,7 @@ hikari = "7.1.0"
 sqlite = "3.53.4.0"
 junit = "5.14.4"
 floodgate = "2.2.3-SNAPSHOT"
+geyser = "2.11.2-SNAPSHOT"
 cumulus = "1.1.2"
 vault-unlocked = "2.11"
 griefprevention = "16.18.7"
@@ -40,6 +41,7 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 # Provided by the Floodgate plugin at runtime; only loaded when Floodgate is enabled.
 floodgate-api = { module = "org.geysermc.floodgate:api", version.ref = "floodgate" }
+geyser-api = { module = "org.geysermc.geyser:api", version.ref = "geyser" }
 cumulus = { module = "org.geysermc.cumulus:cumulus", version.ref = "cumulus" }
 # Provided by Vault or VaultUnlocked at runtime; holds both the legacy and the VaultUnlocked economy API.
 vault-unlocked-api = { module = "net.milkbowl.vault:VaultUnlockedAPI", version.ref = "vault-unlocked" }

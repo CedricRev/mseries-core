@@ -17,6 +17,7 @@ What it gives a plugin:
 - **Player names:** `NameResolver.create(this, storage)` turns a typed name into a player, including Bedrock gamertags on servers without a Floodgate prefix. `online(typed)` also accepts the unique start of an online player's name.
 - **Teleports:** `Teleports.create(this, scheduler)` moves a player to a safe spot near the destination on every platform; `Warmups`, `Cooldowns` and `CombatTags` cover the timers around it.
 - **Pack forms:** `PackForm.create(scheduler)` sends a Bedrock form with markers that a resource pack can lay out, or a plain form when the pack is off.
+- **Bedrock:** `BedrockBridge.create()` detects Bedrock clients through Geyser or Floodgate, exposes input mode and device OS, checks `hasFormOpen()` and `closeForm()`, and sends Cumulus forms.
 - **Scheduler:** `Scheduler.create(this)` runs tasks on Folia's global, region, entity and async schedulers, and on the Bukkit scheduler everywhere else. Plugins never call `Bukkit.getScheduler()` themselves.
 
 ## How to use it
