@@ -3,6 +3,14 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.7.0
+
+### Added
+- `Claims.resolve(plugin, scheduler)` uses MClaims when it is installed and falls back to GriefPrevention, and `Claims.mclaims(...)` loads the MClaims hook directly.
+
+### Fixed
+- The MClaims hook checks trust with `canAccess` and reports the top-level claim, so claim ids match what GriefPrevention gives.
+
 ## 1.6.0
 
 ### Added
