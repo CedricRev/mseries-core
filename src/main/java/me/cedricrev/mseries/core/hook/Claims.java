@@ -10,6 +10,14 @@ import org.bukkit.plugin.Plugin;
 
 public interface Claims {
 
+    static Optional<Claims> resolve(Plugin plugin, Scheduler scheduler) {
+        return mclaims(plugin, scheduler).or(() -> griefPrevention(plugin, scheduler));
+    }
+
+    static Optional<Claims> mclaims(Plugin plugin, Scheduler scheduler) {
+        return Hooks.of(plugin).load("MClaims", () -> MClaimsClaims.create(plugin, scheduler));
+    }
+
     static Optional<Claims> griefPrevention(Plugin plugin, Scheduler scheduler) {
         return Hooks.of(plugin).load("GriefPrevention", () -> GriefPreventionClaims.create(plugin, scheduler));
     }
