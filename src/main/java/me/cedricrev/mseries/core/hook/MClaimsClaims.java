@@ -2,8 +2,10 @@ package me.cedricrev.mseries.core.hook;
 
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.logging.Level;
@@ -19,13 +21,17 @@ final class MClaimsClaims implements Claims, Listener {
 
     private static final String PLUGIN = "MClaims";
     private static final String API_CLASS = "me.cedricrev.mclaims.api.MClaimsAPI";
-    private static final String TRUST_ENUM = "me.cedricrev.mclaims.api.TrustLevel";
     private static final String DELETED_EVENT = "me.cedricrev.mclaims.api.event.ClaimDeletedEvent";
     private static final String TRANSFERRED_EVENT = "me.cedricrev.mclaims.api.event.ClaimTransferredEvent";
 
     private final Plugin plugin;
     private final Scheduler scheduler;
     private final List<Consumer<ClaimChange>> listeners = new CopyOnWriteArrayList<>();
+    private final Map<String, Method> methods = new ConcurrentHashMap<>();
+    private volatile Class<?> apiType;
+    private volatile Method idMethod;
+    private volatile Method ownerMethod;
+    private volatile Method adminMethod;
 
     private MClaimsClaims(Plugin plugin, Scheduler scheduler) {
         this.plugin = plugin;
@@ -53,7 +59,7 @@ final class MClaimsClaims implements Claims, Listener {
             return Optional.empty();
         }
         try {
-            Object raw = api.getClass().getMethod("claimAt", Location.class).invoke(api, location);
+            Object raw = method("topLevelClaimAt", Location.class).invoke(api, location);
             if (raw instanceof Optional<?> opt && opt.isPresent()) {
                 return Optional.of(toInfo(opt.get()));
             }
@@ -79,8 +85,7 @@ final class MClaimsClaims implements Claims, Listener {
             return true;
         }
         try {
-            Object res = api.getClass().getMethod("canBuild", UUID.class, Location.class)
-                    .invoke(api, player, location);
+            Object res = method("canBuild", UUID.class, Location.class).invoke(api, player, location);
             return Boolean.TRUE.equals(res);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             warn("build check", e);
@@ -98,11 +103,8 @@ final class MClaimsClaims implements Claims, Listener {
             return true;
         }
         try {
-            ClassLoader loader = api.getClass().getClassLoader();
-            Class<?> trustClass = Class.forName(TRUST_ENUM, false, loader);
-            Object access = Enum.valueOf(trustClass.asSubclass(Enum.class), "ACCESS");
-            Object res = api.getClass().getMethod("hasTrust", UUID.class, Location.class, trustClass)
-                    .invoke(api, player.getUniqueId(), location, access);
+            Object res = method("canAccess", UUID.class, Location.class)
+                    .invoke(api, player.getUniqueId(), location);
             return Boolean.TRUE.equals(res);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             warn("trust check", e);
@@ -183,20 +185,46 @@ final class MClaimsClaims implements Claims, Listener {
         }
         try {
             Class<?> apiClass = Class.forName(API_CLASS, false, target.getClass().getClassLoader());
-            return this.plugin.getServer().getServicesManager().load(apiClass);
+            Object service = this.plugin.getServer().getServicesManager().load(apiClass);
+            if (service != null) {
+                if (this.apiType != apiClass) {
+                    this.methods.clear();
+                    this.apiType = apiClass;
+                }
+            }
+            return service;
         } catch (ClassNotFoundException | RuntimeException | LinkageError e) {
             return null;
         }
     }
 
-    private static ClaimInfo toInfo(Object snapshot) throws ReflectiveOperationException {
-        Method idMethod = snapshot.getClass().getMethod("id");
-        Method ownerMethod = snapshot.getClass().getMethod("ownerId");
-        Method adminMethod = snapshot.getClass().getMethod("isAdminClaim");
-        long id = ((Number) idMethod.invoke(snapshot)).longValue();
-        UUID owner = (UUID) ownerMethod.invoke(snapshot);
-        boolean admin = Boolean.TRUE.equals(adminMethod.invoke(snapshot));
-        return new ClaimInfo(Long.toString(id), owner, admin);
+    private Method method(String name, Class<?>... params) throws NoSuchMethodException {
+        Class<?> type = this.apiType;
+        if (type == null) {
+            throw new NoSuchMethodException(name);
+        }
+        String key = name + java.util.Arrays.toString(params);
+        Method found = this.methods.get(key);
+        if (found == null) {
+            found = type.getMethod(name, params);
+            this.methods.put(key, found);
+        }
+        return found;
+    }
+
+    private ClaimInfo toInfo(Object snapshot) throws ReflectiveOperationException {
+        Class<?> type = snapshot.getClass();
+        Method id = this.idMethod;
+        if (id == null || id.getDeclaringClass() != type) {
+            id = type.getMethod("id");
+            this.ownerMethod = type.getMethod("ownerId");
+            this.adminMethod = type.getMethod("isAdminClaim");
+            this.idMethod = id;
+        }
+        long claimId = ((Number) id.invoke(snapshot)).longValue();
+        UUID owner = (UUID) this.ownerMethod.invoke(snapshot);
+        boolean admin = Boolean.TRUE.equals(this.adminMethod.invoke(snapshot));
+        return new ClaimInfo(Long.toString(claimId), owner, admin);
     }
 
     private void warn(String action, Throwable e) {
