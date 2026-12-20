@@ -3,6 +3,11 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.7.1
+
+### Fixed
+- Bedrock players get action bars from `Messages.sendActionBar` the way Spigot sends them, so Bedrock shows them with the dark background box and in the same spot as other plugins' action bars. Java players are unchanged.
+
 ## 1.7.0
 
 ### Added
