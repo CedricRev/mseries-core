@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import me.cedricrev.mseries.core.bedrock.BedrockBridge;
 import me.cedricrev.mseries.core.config.ConfigFile;
 import me.cedricrev.mseries.core.hook.PacketEventsActionBar;
+import me.cedricrev.mseries.core.hook.SpigotActionBar;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
@@ -24,6 +26,7 @@ public final class Messages {
     private final Plugin plugin;
     private final ConfigFile file;
     private final BukkitAudiences audiences;
+    private final BedrockBridge bedrock;
     private final Set<String> reportedMissing = ConcurrentHashMap.newKeySet();
     private volatile Map<String, String> texts = Map.of();
     private volatile Component prefix = Component.empty();
@@ -32,6 +35,7 @@ public final class Messages {
         this.plugin = plugin;
         this.file = file;
         this.audiences = BukkitAudiences.create(plugin);
+        this.bedrock = BedrockBridge.create();
         cache();
     }
 
@@ -105,9 +109,14 @@ public final class Messages {
     }
 
     public void sendActionBarComponent(Player to, Component component) {
-        if (!PacketEventsActionBar.send(to, GsonComponentSerializer.gson().serialize(component))) {
-            this.audiences.player(to).sendActionBar(component);
+        String json = GsonComponentSerializer.gson().serialize(component);
+        if (to != null && this.bedrock.isBedrock(to.getUniqueId()) && SpigotActionBar.send(to, json)) {
+            return;
         }
+        if (PacketEventsActionBar.send(to, json)) {
+            return;
+        }
+        this.audiences.player(to).sendActionBar(component);
     }
 
     public void sendTitle(Player to, String titleKey, String subtitleKey, Duration fadeIn, Duration stay,
