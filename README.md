@@ -42,6 +42,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 ```
 
+Core ships Cloud's `cloud-bukkit` inside its own jar, patched for Minecraft 26.4 (MIT license in `META-INF/licenses/`). Don't add `cloud-bukkit` yourself, and exclude it from any other Cloud module you declare: `exclude(group = "org.incendo", module = "cloud-bukkit")`.
+
 **2. Shade and relocate** it with Shadow, replacing `<plugin>` with the plugin's package name:
 
 ```kotlin

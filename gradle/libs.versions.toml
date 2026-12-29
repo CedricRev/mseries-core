@@ -26,6 +26,10 @@ brigadier = { module = "com.mojang:brigadier", version.ref = "brigadier" }
 cloud-core = { module = "org.incendo:cloud-core", version.ref = "cloud" }
 cloud-annotations = { module = "org.incendo:cloud-annotations", version.ref = "cloud" }
 cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud-minecraft" }
+# For Minecraft 26.4: core bundles a patched cloud-bukkit (see build.gradle.kts). Delete both entries,
+# and src/cloud, once Cloud releases 26.4 support.
+cloud-bukkit = { module = "org.incendo:cloud-bukkit", version.ref = "cloud-minecraft" }
+cloud-brigadier = { module = "org.incendo:cloud-brigadier", version.ref = "cloud-minecraft" }
 # Bundled for MiniMessage text on every platform; plugins relocate net.kyori with core.
 adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }

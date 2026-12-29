@@ -43,6 +43,24 @@ val paper: SourceSet = sourceSets.create("paper") {
     runtimeClasspath += sourceSets.main.get().output
 }
 
+// Minecraft 26.4 removed ArgumentTypeInfos, which cloud-bukkit 2.0.1 needs. src/cloud holds the files
+// changed by the unmerged upstream fix (Incendo/cloud-minecraft pull request 177). The jar ships
+// cloud-bukkit with those classes replaced, and the original is excluded from what plugins receive.
+// Delete all of this once Cloud releases 26.4 support.
+val cloudBukkit: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+val cloud: SourceSet = sourceSets.create("cloud")
+
+val replacedCloudClasses = file("src/cloud/java").let { root ->
+    root.walk().filter { it.extension == "java" }.flatMap {
+        val name = it.relativeTo(root).invariantSeparatorsPath.removeSuffix(".java")
+        listOf("$name.class", "$name\$*.class")
+    }.toList()
+}
+
 configurations.named(paper.compileOnlyConfigurationName) {
     extendsFrom(configurations.api.get())
 }
@@ -66,7 +84,11 @@ dependencies {
     // Exposed to plugins, which shade and relocate them together with core.
     api(libs.cloud.core)
     api(libs.cloud.annotations)
-    api(libs.cloud.paper)
+    api(libs.cloud.paper) {
+        exclude(group = "org.incendo", module = "cloud-bukkit")
+    }
+    // Normally comes with cloud-bukkit, which is bundled in this jar instead.
+    api(libs.cloud.brigadier)
     api(libs.adventure.api)
     api(libs.adventure.minimessage)
     api(libs.adventure.legacy)
@@ -75,8 +97,19 @@ dependencies {
     api(libs.adventure.platform.bukkit)
     api(libs.hikari)
 
+    cloudBukkit(libs.cloud.bukkit)
+    compileOnly(libs.cloud.bukkit) { isTransitive = false }
+    "paperCompileOnly"(libs.cloud.bukkit) { isTransitive = false }
+    "cloudCompileOnly"(libs.cloud.bukkit) { isTransitive = false }
+    "cloudCompileOnly"(libs.cloud.core)
+    "cloudCompileOnly"(libs.cloud.brigadier)
+    "cloudCompileOnly"(libs.spigot.api)
+    "cloudCompileOnly"(libs.brigadier)
+
     // Tests run the storage layer against a real SQLite file.
     testImplementation(libs.spigot.api)
+    testImplementation(cloud.output)
+    testImplementation(libs.cloud.bukkit) { isTransitive = false }
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
@@ -96,11 +129,18 @@ tasks.test {
 }
 
 tasks.jar {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
     from(paper.output)
+    from(cloud.output)
+    from(cloudBukkit.elements.map { jars -> jars.map { zipTree(it) } }) {
+        exclude("META-INF/MANIFEST.MF")
+        exclude(replacedCloudClasses)
+    }
 }
 
 tasks.named<Jar>("sourcesJar") {
     from(paper.allSource)
+    from(cloud.allSource)
 }
 
 publishing {
