@@ -3,6 +3,11 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.7.2
+
+### Fixed
+- Commands work on Minecraft 26.4 and 26.4.1. Core now ships a patched copy of Cloud's `cloud-bukkit` until Cloud releases its own 26.4 support.
+
 ## 1.7.1
 
 ### Fixed
