@@ -3,6 +3,11 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.9.0
+
+### Added
+- `PortalVisits.visited(player, environment)` tells whether a player has been to the Nether or the End, using the vanilla advancements.
+
 ## 1.8.0
 
 ### Added
