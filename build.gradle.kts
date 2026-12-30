@@ -108,6 +108,7 @@ dependencies {
 
     // Tests run the storage layer against a real SQLite file.
     testImplementation(libs.spigot.api)
+    testImplementation(libs.brigadier)
     testImplementation(cloud.output)
     testImplementation(libs.cloud.bukkit) { isTransitive = false }
     testImplementation(platform(libs.junit.bom))

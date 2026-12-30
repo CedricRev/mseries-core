@@ -3,6 +3,11 @@
 All notable changes to mseries-core are listed here, newest first.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 1.8.0
+
+### Added
+- `PlayerSuggestions` gives Bedrock players online player names on commands with a player argument, on Paper, Purpur and Folia. Vanished players stay hidden.
+
 ## 1.7.2
 
 ### Fixed
