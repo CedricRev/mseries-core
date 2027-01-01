@@ -1,5 +1,6 @@
 package me.cedricrev.mseries.core.command;
 
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -21,8 +22,20 @@ import java.util.function.Predicate;
 final class SuggestionTrees {
 
     private static final String PLAYER = "player";
+    private static final ArgumentType<String> GREEDY = greedyString();
 
     private SuggestionTrees() {
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ArgumentType<String> greedyString() {
+        try {
+            return (ArgumentType<String>) Class.forName("net.minecraft.commands.arguments.StringArgument")
+                    .getMethod("greedyString")
+                    .invoke(null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return StringArgumentType.greedyString();
+        }
     }
 
     static RootCommandNode<?> root(Object node) {
@@ -116,7 +129,7 @@ final class SuggestionTrees {
     private static <S> CommandNode<S> leaf(String name) {
         return LiteralArgumentBuilder.<S>literal(name)
                 .executes(context -> 1)
-                .then(RequiredArgumentBuilder.<S, String>argument("args", StringArgumentType.greedyString())
+                .then(RequiredArgumentBuilder.<S, String>argument("args", GREEDY)
                         .executes(context -> 1))
                 .build();
     }
